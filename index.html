@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="VM II Solar" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='30' fill='%230b1120'/%3E%3Crect x='14' y='14' width='100' height='100' rx='22' fill='%23151e32' stroke='%2324314d' stroke-width='3'/%3E%3Ccircle cx='46' cy='46' r='11' fill='%23f59e0b'/%3E%3Cg stroke='%23f59e0b' stroke-width='3.2' stroke-linecap='round'%3E%3Cline x1='46' y1='28' x2='46' y2='31'/%3E%3Cline x1='46' y1='61' x2='46' y2='64'/%3E%3Cline x1='28' y1='46' x2='31' y2='46'/%3E%3Cline x1='61' y1='46' x2='64' y2='46'/%3E%3C/g%3E%3Cpath d='M84 34 L73 50 H82 L78 64 L91 46 H82 Z' fill='%2338bdf8'/%3E%3Crect x='36' y='74' width='52' height='22' rx='5' fill='%230f172a' stroke='%2310b981' stroke-width='3.5'/%3E%3Crect x='88' y='80' width='5' height='10' rx='2' fill='%2310b981'/%3E%3Crect x='41' y='79' width='32' height='12' rx='2.5' fill='%2310b981'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='30' fill='%230b1120'/%3E%3Crect x='14' y='14' width='100' height='100' rx='22' fill='%23151e32' stroke='%2324314d' stroke-width='3'/%3E%3Ccircle cx='46' cy='46' r='11' fill='%23f59e0b'/%3E%3Cpath d='M84 34 L73 50 H82 L78 64 L91 46 H82 Z' fill='%2338bdf8'/%3E%3Crect x='36' y='74' width='52' height='22' rx='5' fill='%230f172a' stroke='%2310b981' stroke-width='3.5'/%3E%3Crect x='88' y='80' width='5' height='10' rx='2' fill='%2310b981'/%3E%3Crect x='41' y='79' width='32' height='12' rx='2.5' fill='%2310b981'/%3E%3C/svg%3E" />
+  <title>VM II Premium 3K - Live Monitor</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #151e32;
+      --card-2: #0f172a;
+      --border: #24314d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --solar: #f59e0b;
+      --bat: #10b981;
+      --bat-dis: #fb923c;
+      --bat-low: #ef4444;
+      --load: #a855f7;
+      --grid: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 8px;
+      line-height: 1.3;
+    }
+
+    .app-wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .icon-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 7px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .bar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    .chip.mode-ok {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .chip.mode-dis {
+      background: rgba(251, 146, 60, 0.15);
+      color: #fdba74;
+      border-color: rgba(251, 146, 60, 0.4);
+    }
+
+    .chip.mode-err {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .mini-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .mini-btn.live-pulse-btn {
+      background: rgba(2, 132, 199, 0.22);
+      border-color: rgba(56, 189, 248, 0.48);
+      color: #7dd3fc;
+      font-size: 0.8rem;
+      padding: 3px 9px;
+    }
+
+    .mini-btn.live-pulse-btn.syncing {
+      animation: livePing 0.7s infinite alternate;
+    }
+
+    @keyframes livePing {
+      from { transform: scale(1); opacity: 1; }
+      to { transform: scale(1.08); opacity: 0.65; }
+    }
+
+    .mini-btn.sheet-btn {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flow-top-sources {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .flow-arrows-down {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 5px 0;
+    }
+
+    .f-node {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .f-node.active-solar {
+      border-color: var(--solar);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.24);
+    }
+
+    .f-node.active-bat-dis {
+      border-color: var(--bat-dis);
+      box-shadow: 0 0 12px rgba(251, 146, 60, 0.24);
+    }
+
+    .f-node.active-bat-chg {
+      border-color: var(--bat);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.24);
+    }
+
+    .f-node.active-load {
+      border-color: var(--load);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.24);
+    }
+
+    .f-icon {
+      font-size: 1rem;
+    }
+
+    .f-name {
+      font-size: 0.69rem;
+      color: var(--muted);
+    }
+
+    .f-main {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-top: 2px;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    .f-sub {
+      font-size: 0.69rem;
+      color: #cbd5e1;
+      margin-top: 1px;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    .arrow-box {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 6px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px dashed rgba(148, 163, 184, 0.2);
+    }
+
+    .arrow-box.feed-solar {
+      color: var(--solar);
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      animation: arrowDownPulse 1.1s infinite ease-in-out;
+    }
+
+    .arrow-box.feed-bat {
+      color: var(--bat-dis);
+      background: rgba(251, 146, 60, 0.14);
+      border-color: rgba(251, 146, 60, 0.45);
+      animation: arrowDownPulse 1.1s infinite ease-in-out;
+    }
+
+    @keyframes arrowDownPulse {
+      0%, 100% { transform: translateY(0); opacity: 1; }
+      50% { transform: translateY(2px); opacity: 0.62; }
+    }
+
+    .hub-bar {
+      background: #0c192e;
+      border: 1.5px solid var(--grid);
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      margin-top: 6px;
+    }
+
+    .hub-bar .h-lbl {
+      font-weight: 800;
+      color: var(--grid);
+    }
+
+    .hub-bar .h-val {
+      color: #e2e8f0;
+      font-weight: 700;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    .metrics-compact {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .m-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .m-box.span-2 {
+      grid-column: span 2;
+    }
+
+    .m-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      gap: 6px;
+    }
+
+    .m-num {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-top: 2px;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    .m-sub-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 99px;
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-main {
+      background: #0284c7;
+      border-color: #0369a1;
+    }
+
+    .settings {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .settings.open {
+      display: block;
+    }
+
+    .settings label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .settings input, .settings select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: #fff;
+      font-size: 0.83rem;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="icon-bar">
+      <div class="chip-group">
+        <span class="chip mode-ok" id="modeChip">🔋 <span id="modeText">Loading...</span></span>
+        <span class="chip" id="tsChip" title="Inverter Timestamp">🕒 <span id="deviceTimestamp">--:--</span></span>
+        <span class="chip" id="fetchChip" title="Last Fetch">⚡ <span id="lastFetch">--:--</span></span>
+        <span class="chip" title="Estimated Battery Runtime">⏳ <span id="runtimeText">--</span></span>
+      </div>
+      <div class="bar-actions">
+        <button class="mini-btn live-pulse-btn" id="syncBtn" onclick="refreshData()" title="Sync Now" aria-label="Sync Now">📡</button>
+        <button class="mini-btn sheet-btn" onclick="openSheetLog()" data-i18n="btnSheet">📊 Sheets</button>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <div class="panel-title">
+          <span data-i18n="flowTitle">Energy Flow</span>
+          <span id="flowStateLabel" style="color:#e2e8f0;">--</span>
+        </div>
+
+        <div class="flow-top-sources">
+          <div class="f-node" id="nodePv">
+            <div class="f-icon">☀️</div>
+            <div class="f-name" data-i18n="pvName">Solar PV</div>
+            <div class="f-main" style="color:var(--solar);" id="flowPvW">0 W</div>
+            <div class="f-sub" id="flowPvV">0.0 V</div>
+          </div>
+
+          <div class="f-node" id="nodeBat">
+            <div class="f-icon">🔋</div>
+            <div class="f-name" id="flowBatLabel">Battery (24V)</div>
+            <div class="f-main" style="color:var(--bat);" id="flowBatV">0.0 V</div>
+            <div class="f-sub" id="flowBatSoc">--% • 0A</div>
+          </div>
+        </div>
+
+        <div class="flow-arrows-down">
+          <div class="arrow-box" id="arrowPvLoad">↓ PV → Load</div>
+          <div class="arrow-box" id="arrowBatLoad">↓ Bat → Load</div>
+        </div>
+
+        <div class="f-node" id="nodeLoad">
+          <div class="f-icon">🏠</div>
+          <div class="f-name" data-i18n="loadName">AC Load</div>
+          <div class="f-main" style="color:var(--load);" id="flowLoadW">0 W</div>
+          <div class="f-sub" id="flowLoadVa">0 VA • PF 1.00</div>
+        </div>
+
+        <div class="hub-bar">
+          <span class="h-lbl">VM II 3K</span>
+          <span class="h-val" id="hubAc">230V / 50Hz • BUS --V</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span data-i18n="detailsTitle">Live Telemetry</span>
+          <span id="gridStatusText">Grid: Offline</span>
+        </div>
+
+        <div class="metrics-compact">
+          <div class="m-box span-2">
+            <div class="m-head">
+              <span id="batHeaderText">Battery (24V)</span>
+              <span id="batFlowBadge" style="font-weight:700;">--</span>
+            </div>
+            <div class="m-num" id="batSummaryMain">0.0 V • --%</div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="batSocBar" style="width:0%; background:var(--bat);"></div>
+            </div>
+            <div class="m-sub-row">
+              <span id="batCurrentText">Current: 0.0 A</span>
+              <span id="batPowerText">Power: 0 W</span>
+            </div>
+          </div>
+
+          <div class="m-box">
+            <div class="m-head">
+              <span data-i18n="pvHeader">Solar PV</span>
+              <span id="pvPctText">0%</span>
+            </div>
+            <div class="m-num" style="color:var(--solar);" id="pvWattText">0 W</div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="pvBar" style="width:0%; background:var(--solar);"></div>
+            </div>
+            <div class="m-sub-row">
+              <span id="pvVoltText">0.0 V</span>
+              <span id="pvAmpText">0.0 A</span>
+            </div>
+          </div>
+
+          <div class="m-box">
+            <div class="m-head">
+              <span data-i18n="loadHeader">Output Load</span>
+              <span id="loadPctText">0%</span>
+            </div>
+            <div class="m-num" style="color:var(--load);" id="loadWattText">0 W</div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="loadBar" style="width:0%; background:var(--load);"></div>
+            </div>
+            <div class="m-sub-row">
+              <span id="loadVaPfText">0 VA • PF 1.00</span>
+              <span id="acVoltFreqText">230V / 50Hz</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" onclick="toggleSettings()" data-i18n="btnSettings">⚙️ Bridge Setup</button>
+      <button class="btn btn-main" id="langToggleBtn" onclick="toggleLang()">🌐 عربي</button>
+    </div>
+
+    <div class="settings" id="settingsBox">
+      <label data-i18n="lblMode">Data Source:</label>
+      <select id="modeSelect" onchange="saveConfig()">
+        <option value="watchpower_bridge">WatchPower Apps Script Bridge (JSON)</option>
+        <option value="demo">Demo Simulation</option>
+      </select>
+
+      <label data-i18n="lblUrl">Google Apps Script Web App URL (/exec):</label>
+      <input type="url" id="urlInput" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveConfig()" />
+
+      <label data-i18n="lblSheetUrl">Google Sheets Log URL:</label>
+      <input type="url" id="sheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/..." onchange="saveConfig()" />
+
+      <button class="btn btn-main" style="width:100%;" onclick="toggleSettings()" data-i18n="btnClose">Save & Close</button>
+    </div>
+  </div>
+
+  <script>
+    const MAX_PV = 1460;
+    const MAX_LOAD = 3000;
+    const BAT_WH = 2560;
+    const LOW_SOC_THRESHOLD = 25;
+    let currentLang = localStorage.getItem("wp_lang") || "en";
+    let lastTelemetry = null;
+
+    const I18N = {
+      en: {
+        btnSheet: "📊 Sheets",
+        langBtn: "🌐 عربي",
+        flowTitle: "Energy Flow",
+        pvName: "Solar PV",
+        loadName: "AC Load",
+        detailsTitle: "Live Telemetry",
+        pvHeader: "Solar PV",
+        loadHeader: "Output Load",
+        btnSettings: "⚙️ Bridge Setup",
+        lblMode: "Data Source:",
+        lblUrl: "Google Apps Script Web App URL (/exec):",
+        lblSheetUrl: "Google Sheets Log URL:",
+        btnClose: "Save & Close",
+        feedSolarState: "Solar → Load",
+        feedBatState: "Battery → Load",
+        chargingState: "Solar Charging",
+        enterUrl: "Set Bridge URL",
+        noSheetUrl: "Set Sheets URL in Setup",
+        connError: "Bridge Connection Error",
+        demoMode: "Demo Mode"
+      },
+      ar: {
+        btnSheet: "📊 الشيت",
+        langBtn: "🌐 EN",
+        flowTitle: "مسار الطاقة والحركة",
+        pvName: "الألواح الشمسية",
+        loadName: "الحمولة",
+        detailsTitle: "القراءات التفصيلية",
+        pvHeader: "الألواح (PV)",
+        loadHeader: "الحمولة (Load)",
+        btnSettings: "⚙️ إعداد الربط",
+        lblMode: "مصدر البيانات:",
+        lblUrl: "رابط جسر Google Apps Script (/exec):",
+        lblSheetUrl: "رابط سجل Google Sheets:",
+        btnClose: "حفظ وإغلاق",
+        feedSolarState: "تغذية من الألواح",
+        feedBatState: "تغذية من البطارية",
+        chargingState: "شحن من الألواح",
+        enterUrl: "أدخل رابط الجسر",
+        noSheetUrl: "أدخل رابط الشيت في الإعدادات",
+        connError: "تعذر الاتصال بالجسر",
+        demoMode: "وضع المحاكاة"
+      }
+    };
+
+    function formatShortTime(raw) {
+      if (!raw || raw === "--") return "--:--";
+      const timePart = raw.includes(" ") ? raw.split(" ")[1] : raw;
+      const pieces = timePart.split(":");
+      return pieces.length >= 2 ? `${pieces[0]}:${pieces[1]}` : timePart;
+    }
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langToggleBtn").textContent = t("langBtn");
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        el.textContent = t(k);
+      });
+      if (lastTelemetry) updateUI(lastTelemetry);
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "en" ? "ar" : "en";
+      localStorage.setItem("wp_lang", currentLang);
+      applyLanguage();
+    }
+
+    function toggleSettings() {
+      document.getElementById("settingsBox").classList.toggle("open");
+    }
+
+    function openSheetLog() {
+      const sheetUrl = (localStorage.getItem("wp_sheet_url") || "").trim();
+      if (!sheetUrl) {
+        setModeChip(t("noSheetUrl"), "mode-err");
+        document.getElementById("settingsBox").classList.add("open");
+        return;
+      }
+      window.open(sheetUrl, "_blank", "noopener");
+    }
+
+    function saveConfig() {
+      localStorage.setItem("wp_mode", document.getElementById("modeSelect").value);
+      localStorage.setItem("wp_bridge_url", document.getElementById("urlInput").value.trim());
+      localStorage.setItem("wp_sheet_url", document.getElementById("sheetUrlInput").value.trim());
+      refreshData();
+    }
+
+    function loadConfig() {
+      document.getElementById("modeSelect").value = localStorage.getItem("wp_mode") || "watchpower_bridge";
+      document.getElementById("urlInput").value = localStorage.getItem("wp_bridge_url") || "";
+      document.getElementById("sheetUrlInput").value = localStorage.getItem("wp_sheet_url") || "";
+    }
+
+    function setModeChip(text, stateClass = "mode-ok") {
+      const chip = document.getElementById("modeChip");
+      chip.className = "chip " + stateClass;
+      document.getElementById("modeText").textContent = text;
+    }
+
+     function applyAnimations(pvWatt, batAmp, loadWatt, isPhantom) {
+      const nodePv = document.getElementById("nodePv");
+      const nodeBat = document.getElementById("nodeBat");
+      const nodeLoad = document.getElementById("nodeLoad");
+      const arrowPvLoad = document.getElementById("arrowPvLoad");
+      const arrowBatLoad = document.getElementById("arrowBatLoad");
+      const flowStateLabel = document.getElementById("flowStateLabel");
+
+      [nodePv, nodeBat, nodeLoad].forEach(el => {
+        el.classList.remove("active-solar", "active-bat-dis", "active-bat-chg", "active-load");
+      });
+      [arrowPvLoad, arrowBatLoad].forEach(el => {
+        el.classList.remove("feed-solar", "feed-bat");
+      });
+
+      const hasSolarOutput = (pvWatt > 5) || (pvVolt >= 65 && pvWatt > 0);
+      const isBatCharging = batAmp > 0.5;
+      const isBatDischarging = !isPhantom && batAmp < -0.5;
+
+      // 1. حالة الألواح وسهمها (مستقلة عن البطارية)
+      if (hasSolarOutput) {
+        nodePv.classList.add("active-solar");
+        arrowPvLoad.classList.add("feed-solar");
+        arrowPvLoad.textContent = currentLang === "ar"
+          ? (isBatCharging ? `⚡ ↓ شحن وتغذية (${Math.round(pvWatt)}W)` : `⚡ ↓ الألواح ${Math.round(pvWatt)}W ← الحمل`)
+          : (isBatCharging ? `⚡ ↓ Solar Chg+Load (${Math.round(pvWatt)}W)` : `⚡ ↓ PV ${Math.round(pvWatt)}W → Load`);
+      } else {
+        arrowPvLoad.textContent = currentLang === "ar" ? "↓ لا يوجد إنتاج شمسي" : "↓ No Solar Feed";
+      }
+
+      // 2. حالة البطارية وسهمها
+      if (isBatDischarging) {
+        nodeBat.classList.add("active-bat-dis");
+        arrowBatLoad.classList.add("feed-bat");
+        const ampDisp = Math.abs(batAmp).toFixed(1);
+        arrowBatLoad.textContent = currentLang === "ar"
+          ? `⚡ ↓ تفريغ ${ampDisp}A للحمل`
+          : `⚡ ↓ Bat ${ampDisp}A → Load`;
+      } else if (isBatCharging) {
+        nodeBat.classList.add("active-bat-chg");
+        arrowBatLoad.textContent = currentLang === "ar"
+          ? `🔋 شحن +${batAmp.toFixed(1)}A`
+          : `🔋 Charging +${batAmp.toFixed(1)}A`;
+      } else {
+        arrowBatLoad.textContent = currentLang === "ar" ? "🔋 البطارية (مستقرة)" : "🔋 Battery (Idle)";
+      }
+
+      // 3. عنوان الحالة العامة أعلى مخطط التدفق
+      if (hasSolarOutput && isBatDischarging) {
+        flowStateLabel.textContent = currentLang === "ar" ? "ألواح + بطارية ← الحمل" : "Solar + Bat → Load";
+        flowStateLabel.style.color = "var(--solar)";
+      } else if (hasSolarOutput && isBatCharging) {
+        flowStateLabel.textContent = t("chargingState");
+        flowStateLabel.style.color = "var(--bat)";
+      } else if (hasSolarOutput) {
+        flowStateLabel.textContent = t("feedSolarState");
+        flowStateLabel.style.color = "var(--solar)";
+      } else if (isBatDischarging) {
+        flowStateLabel.textContent = t("feedBatState");
+        flowStateLabel.style.color = "var(--bat-dis)";
+      } else {
+        flowStateLabel.textContent = currentLang === "ar" ? "وضع ثابت" : "Standby";
+        flowStateLabel.style.color = "#cbd5e1";
+      }
+
+      if (loadWatt > 10) {
+        nodeLoad.classList.add("active-load");
+      }
+    }
+
+    function updateUI(d) {
+      lastTelemetry = d;
+      const pvWatt = Number(d.pvWatt ?? 0);
+      const pvVolt = Number(d.pvVolt ?? 0);
+      const pvAmp = Number(d.pvAmp ?? (pvVolt > 0 ? pvWatt / pvVolt : 0));
+
+      const batVolt = Number(d.batVolt ?? 0);
+      const batAmp = Number(d.batAmp ?? 0);
+      const batSoc = d.batSoc !== null && d.batSoc !== undefined ? Number(d.batSoc) : null;
+      const batPower = Math.round(batVolt * batAmp);
+      const isPhantom = Boolean(d.isPhantomDischarge);
+      const batType = d.batteryType || "24V";
+
+      const loadWatt = Number(d.loadWatt ?? 0);
+      const loadPct = d.loadPct !== undefined ? Number(d.loadPct) : Math.min(100, Math.max(0, Math.round((loadWatt / MAX_LOAD) * 100)));
+      const apparentPower = Number(d.apparentPower ?? loadWatt);
+      const powerFactor = Number(d.powerFactor ?? (apparentPower > 0 ? Math.min(1, loadWatt / apparentPower) : 1));
+      const acVolt = Number(d.acOutVolt ?? 230);
+      const acFreq = Number(d.acOutFreq ?? 50);
+      const gridVolt = Number(d.gridVolt ?? 0);
+      const busVolt = d.busVolt !== null && d.busVolt !== undefined ? Number(d.busVolt) : null;
+
+      const rawTs = String(d.timestamp || "--");
+      document.getElementById("tsChip").title = `Inverter Timestamp: ${rawTs}`;
+      document.getElementById("deviceTimestamp").textContent = formatShortTime(rawTs);
+
+      const now = new Date();
+      const fullNow = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
+      document.getElementById("fetchChip").title = `Last Fetch: ${fullNow}`;
+      document.getElementById("lastFetch").textContent = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+
+      if (batSoc !== null && batAmp < -0.5 && loadWatt > 15) {
+        const usableSoc = Math.max(0, batSoc - 20);
+        const remWh = (usableSoc / 100) * BAT_WH;
+        const dcLoadW = Math.max(loadWatt * 1.08, Math.abs(batPower));
+        const hrs = remWh / dcLoadW;
+        document.getElementById("runtimeText").textContent = `~${hrs.toFixed(1)}h`;
+      } else if (batAmp > 0.5) {
+        document.getElementById("runtimeText").textContent = "CHG";
+      } else {
+        document.getElementById("runtimeText").textContent = "--";
+      }
+
+      document.getElementById("flowBatLabel").textContent = `Battery (${batType})`;
+      document.getElementById("batHeaderText").textContent = `Battery • ${batType}`;
+
+      document.getElementById("flowPvW").textContent = `${Math.round(pvWatt)} W`;
+      document.getElementById("flowPvV").textContent = `${pvVolt.toFixed(1)} V`;
+      document.getElementById("flowBatV").textContent = `${batVolt.toFixed(1)} V`;
+      document.getElementById("flowBatSoc").textContent = `${batSoc !== null ? Math.round(batSoc) + "%" : "--%"} • ${batAmp.toFixed(1)}A`;
+      document.getElementById("flowLoadW").textContent = `${Math.round(loadWatt)} W`;
+      document.getElementById("flowLoadVa").textContent = `${Math.round(apparentPower)} VA • PF ${powerFactor.toFixed(2)}`;
+      document.getElementById("hubAc").textContent = `${Math.round(acVolt)}V/${Math.round(acFreq)}Hz • BUS ${busVolt !== null ? Math.round(busVolt) + "V" : "--"}`;
+
+      const socLabel = batSoc !== null ? `${Math.round(batSoc)}%` : "--%";
+      const isLowSoc = batSoc !== null && batSoc < LOW_SOC_THRESHOLD;
+      const batBarEl = document.getElementById("batSocBar");
+      const batMainEl = document.getElementById("batSummaryMain");
+
+      batMainEl.textContent = `${batVolt.toFixed(1)} V • ${socLabel}`;
+      batMainEl.style.color = isLowSoc ? "var(--bat-low)" : "#fff";
+      batBarEl.style.width = `${batSoc !== null ? Math.min(100, Math.max(0, batSoc)) : 0}%`;
+      batBarEl.style.background = isLowSoc ? "var(--bat-low)" : "var(--bat)";
+
+      document.getElementById("batCurrentText").textContent = `Current: ${batAmp >= 0 ? "+" : ""}${batAmp.toFixed(1)} A`;
+      document.getElementById("batPowerText").textContent = `Power: ${batPower >= 0 ? "+" : ""}${batPower} W`;
+
+      const flowBadge = document.getElementById("batFlowBadge");
+      if (isLowSoc) {
+        flowBadge.textContent = currentLang === "ar" ? `منخفضة (${socLabel})` : `Low SOC (${socLabel})`;
+        flowBadge.style.color = "var(--bat-low)";
+      } else if (isPhantom) {
+        flowBadge.textContent = currentLang === "ar" ? "ممتلئة (تعويم)" : "Full / Float";
+        flowBadge.style.color = "var(--bat)";
+      } else if (batAmp < -0.5) {
+        flowBadge.textContent = currentLang === "ar" ? `تفريغ ${Math.abs(batAmp).toFixed(1)} A` : `Discharge ${Math.abs(batAmp).toFixed(1)} A`;
+        flowBadge.style.color = "var(--bat-dis)";
+      } else if (batAmp > 0.5) {
+        flowBadge.textContent = currentLang === "ar" ? `شحن +${batAmp.toFixed(1)} A` : `Charge +${batAmp.toFixed(1)} A`;
+        flowBadge.style.color = "var(--bat)";
+      } else {
+        flowBadge.textContent = currentLang === "ar" ? "مستقرة" : "Idle";
+        flowBadge.style.color = "#cbd5e1";
+      }
+
+      const pvPct = Math.min(100, Math.max(0, Math.round((pvWatt / MAX_PV) * 100)));
+      document.getElementById("pvWattText").textContent = `${Math.round(pvWatt)} W`;
+      document.getElementById("pvPctText").textContent = `${pvPct}%`;
+      document.getElementById("pvBar").style.width = `${pvPct}%`;
+      document.getElementById("pvVoltText").textContent = `${pvVolt.toFixed(1)} V`;
+      document.getElementById("pvAmpText").textContent = `${pvAmp.toFixed(1)} A`;
+
+      document.getElementById("loadWattText").textContent = `${Math.round(loadWatt)} W`;
+      document.getElementById("loadPctText").textContent = `${loadPct}%`;
+      document.getElementById("loadBar").style.width = `${loadPct}%`;
+      document.getElementById("loadVaPfText").textContent = `${Math.round(apparentPower)} VA • PF ${powerFactor.toFixed(2)}`;
+      document.getElementById("acVoltFreqText").textContent = `${acVolt.toFixed(1)}V / ${acFreq.toFixed(1)}Hz`;
+
+      document.getElementById("gridStatusText").textContent =
+        gridVolt > 150 ? `Grid: ${Math.round(gridVolt)}V` : "Grid: Offline";
+
+      applyAnimations(pvWatt, batAmp, loadWatt, isPhantom);
+    }
+
+    async function refreshData() {
+      const syncBtn = document.getElementById("syncBtn");
+      syncBtn.classList.add("syncing");
+      const mode = localStorage.getItem("wp_mode") || "watchpower_bridge";
+      const url = (localStorage.getItem("wp_bridge_url") || "").trim();
+
+      try {
+        if (mode === "watchpower_bridge") {
+          if (!url) {
+            setModeChip(t("enterUrl"), "mode-err");
+            return;
+          }
+          const res = await fetch(url, { cache: "no-store" });
+          const json = await res.json();
+          if (json.error) {
+            setModeChip(json.error, "mode-err");
+            return;
+          }
+          updateUI(json);
+          const chipStyle = json.batAmp < -0.5 ? "mode-dis" : "mode-ok";
+          setModeChip(json.modeText || "Battery Mode", chipStyle);
+          return;
+        }
+
+        const simSolar = Math.random() > 0.45 ? Math.floor(380 + Math.random() * 550) : 0;
+        const simLoad = Math.floor(110 + Math.random() * 320);
+        const simVa = Math.round(simLoad * 1.4);
+        const simBatAmp = simSolar > simLoad ? ((simSolar - simLoad) / 26.5) : -((simLoad - simSolar) / 26.2);
+
+        updateUI({
+          pvWatt: simSolar,
+          pvVolt: simSolar > 0 ? 84.5 : 0,
+          pvAmp: simSolar > 0 ? simSolar / 84.5 : 0,
+          batVolt: 26.1,
+          batAmp: Number(simBatAmp.toFixed(1)),
+          batSoc: 52,
+          batteryType: "Pylon",
+          loadWatt: simLoad,
+          apparentPower: simVa,
+          powerFactor: Number((simLoad / simVa).toFixed(2)),
+          acOutVolt: 230.0,
+          acOutFreq: 50.0,
+          gridVolt: 0,
+          busVolt: 400,
+          timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
+          modeText: simSolar > simLoad ? "Solar Charging" : "Battery Mode"
+        });
+        setModeChip(t("demoMode"), "mode-ok");
+      } catch (e) {
+        setModeChip(t("connError"), "mode-err");
+      } finally {
+        syncBtn.classList.remove("syncing");
+      }
+    }
+
+    loadConfig();
+    applyLanguage();
+    refreshData();
+    setInterval(refreshData, 15000);
+  </script>
+</body>
+</html>
